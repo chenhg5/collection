@@ -1233,3 +1233,13 @@ func ExampleBaseCollection_ToStruct() {
 
 	// Output: [{mike 0} {Mary 1} {Jane 2}]
 }
+
+func TestCollectUint(t *testing.T) {
+	max := ^uint(0)
+	values := Collect([]uint{0, 42, max}).ToNumberArray()
+	assert.Equal(t, len(values), 3)
+	assert.Equal(t, values[0].String(), "0")
+	assert.Equal(t, values[1].String(), "42")
+	assert.Equal(t, values[2].String(), fmt.Sprint(max))
+	assert.Equal(t, Collect([]uint{}).Count(), 0)
+}
