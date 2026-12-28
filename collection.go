@@ -6,12 +6,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/shopspring/decimal"
+	"math/big"
 	"strings"
 )
 
 // Collect transforms src into Collection. The src could be json string, []string,
 // []map[string]interface{}, map[string]interface{}, []int, []int16, []int32, []int64,
-// []float32, []float64, []interface{}.
+// []uint, []float32, []float64, []interface{}.
 func Collect(src interface{}) Collection {
 	switch val := src.(type) {
 	case string:
@@ -47,6 +48,11 @@ func Collect(src interface{}) Collection {
 	case map[string]interface{}:
 		var c MapCollection
 		c.value = val
+		c.length = len(val)
+		return c
+	case []uint:
+		var c NumberArrayCollection
+		c.value = newDecimalArray(val)
 		c.length = len(val)
 		return c
 	case []int:
@@ -591,6 +597,13 @@ func dump(c Collection) {
 
 func newDecimalArray(src interface{}) []decimal.Decimal {
 	switch src.(type) {
+	case []uint:
+		values := src.([]uint)
+		d := make([]decimal.Decimal, len(values))
+		for k, v := range values {
+			d[k] = decimal.NewFromBigInt(new(big.Int).SetUint64(uint64(v)), 0)
+		}
+		return d
 	case []int:
 		var d = make([]decimal.Decimal, len(src.([]int)))
 		for k, v := range src.([]int) {
